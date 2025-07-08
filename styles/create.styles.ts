@@ -63,10 +63,10 @@ export const styles = StyleSheet.create({
     flexGrow: 1,
   },
   imageSection: {
-    width,
-    height,
+    width: width,
+    height: '60%',
     backgroundColor: COLORS.surface,
-    justifyContent: 'center',
+    justifyContent: 'flex-start',
     alignItems: 'center',
   },
   previewImage: {
