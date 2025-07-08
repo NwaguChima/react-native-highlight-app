@@ -5,6 +5,9 @@ import { httpAction } from './_generated/server';
 
 const http = httpRouter();
 
+// 1. Ensure webhook event is coming from clerk
+// 2. Listen for the "user.created" event
+// 3. Save the user to the database
 http.route({
   path: '/clerk-webhook',
   method: 'POST',
