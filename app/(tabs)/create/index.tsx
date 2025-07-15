@@ -1,13 +1,17 @@
 import { COLORS } from '@/constants/theme';
+import { api } from '@/convex/_generated/api';
 import { styles } from '@/styles/create.styles';
 import { useUser } from '@clerk/clerk-expo';
 import { Ionicons } from '@expo/vector-icons';
+import { useMutation } from 'convex/react';
+import * as FileSystem from 'expo-file-system';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -35,6 +39,40 @@ export default function CreateScreen() {
 
     if (!result.canceled) setSelectedImage(result.assets[0].uri);
   }
+
+  const generateUploadUrl = useMutation(api.posts.generateUploadUrl);
+  const createPost = useMutation(api.posts.createPost);
+
+  const handleShare = async () => {
+    if (!selectedImage) return;
+
+    try {
+      setIsSharing(true);
+      const uploadUrl = await generateUploadUrl();
+
+      const uploadResult = await FileSystem.uploadAsync(
+        uploadUrl,
+        selectedImage,
+        {
+          httpMethod: 'POST',
+          uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
+          mimeType: 'image/jpeg',
+        }
+      );
+
+      if (uploadResult.status !== 200) throw new Error('Upload failed');
+
+      const { storageId } = JSON.parse(uploadResult.body);
+      await createPost({ storageId, caption });
+
+      router.push('/(tabs)/feeds');
+    } catch (error) {
+      console.log('Error sharing post');
+      Alert.alert('Error sharing post: ', '');
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   const renderTitle = () => <Text style={styles.headerTitle}>New Post</Text>;
 
@@ -89,6 +127,7 @@ export default function CreateScreen() {
               isSharing && styles.shareButtonDisabled,
             ]}
             disabled={isSharing || !selectedImage}
+            onPress={handleShare}
           >
             {isSharing ? (
               <ActivityIndicator size="small" color={COLORS.primary} />

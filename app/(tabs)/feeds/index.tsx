@@ -1,13 +1,14 @@
 import { styles } from '@/styles/auth.styles';
-import { Link } from 'expo-router';
-import { Text, View } from 'react-native';
+import { useAuth } from '@clerk/clerk-expo';
+import { Text, TouchableOpacity, View } from 'react-native';
 
 export default function FeedsScreen() {
+  const { signOut } = useAuth();
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Edit app</Text>
-
-      <Link href={'/profile'}>Visit profile screen</Link>
+      <TouchableOpacity onPress={() => signOut()}>
+        <Text style={{ color: 'white' }}>Signout</Text>
+      </TouchableOpacity>
     </View>
   );
 }
