@@ -1,4 +1,3 @@
-import StorySection from '@/app/(tabs)/feeds/components/Story';
 import { Loader } from '@/components/Loader';
 import { STORIES } from '@/constants/mock-data';
 import { COLORS } from '@/constants/theme';
@@ -7,8 +6,15 @@ import { styles } from '@/styles/feed.styles';
 import { useAuth } from '@clerk/clerk-expo';
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from 'convex/react';
-import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import { Post } from './components/Post';
+import StorySection from './components/Story';
 
 export default function FeedsScreen() {
   const { signOut } = useAuth();
@@ -29,26 +35,30 @@ export default function FeedsScreen() {
         </TouchableOpacity>
       </View>
 
-      <ScrollView
+      <FlatList
+        data={posts}
+        renderItem={({ item }) => <Post post={item} />}
+        keyExtractor={(item) => item._id}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: 60 }}
-      >
-        <ScrollView
-          showsHorizontalScrollIndicator={false}
-          showsVerticalScrollIndicator={false}
-          horizontal
-          style={styles.storiesContainer}
-        >
-          {STORIES.map((story) => (
-            <StorySection key={story.id} story={story} />
-          ))}
-        </ScrollView>
-
-        {posts.map((post) => (
-          <Post key={post._id} post={post} />
-        ))}
-      </ScrollView>
+        ListHeaderComponent={<StoriesSection />}
+      />
     </View>
+  );
+}
+
+function StoriesSection() {
+  return (
+    <ScrollView
+      showsHorizontalScrollIndicator={false}
+      showsVerticalScrollIndicator={false}
+      horizontal
+      style={styles.storiesContainer}
+    >
+      {STORIES.map((story) => (
+        <StorySection key={story.id} story={story} />
+      ))}
+    </ScrollView>
   );
 }
 
