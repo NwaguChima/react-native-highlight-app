@@ -1,13 +1,34 @@
 import { COLORS } from '@/constants/theme';
+import { Id } from '@/convex/_generated/dataModel';
 import { styles } from '@/styles/feed.styles';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
+import { useState } from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
-export function Post({ post }: { post: any }) {
+type PostProps = {
+  post: {
+    _id: Id<'posts'>;
+    imageUrl?: string;
+    caption?: string;
+    likes: number;
+    comments: number;
+    _creationTime: number;
+    isLiked: boolean;
+    isBookmarked: boolean;
+    author: {
+      _id: string;
+      username: string;
+      image?: string;
+    };
+  };
+};
+export function Post({ post }: PostProps) {
+  const [isLiked, setIsLiked] = useState();
+
   return (
     <View style={styles.post}>
       <View style={styles.postHeader}>
