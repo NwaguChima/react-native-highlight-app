@@ -1,11 +1,13 @@
 import { COLORS } from '@/constants/theme';
+import { api } from '@/convex/_generated/api';
 import { Id } from '@/convex/_generated/dataModel';
 import { styles } from '@/styles/feed.styles';
 import { Ionicons } from '@expo/vector-icons';
+import { useMutation } from 'convex/react';
 import { Image } from 'expo-image';
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { Text, TouchableOpacity, View } from 'react-native';
+import { Alert, Text, TouchableOpacity, View } from 'react-native';
 
 type IoniconsName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -27,7 +29,27 @@ type PostProps = {
   };
 };
 export function Post({ post }: PostProps) {
-  const [isLiked, setIsLiked] = useState();
+  const [isLiked, setIsLiked] = useState(post.isLiked);
+  const [likesCount, setLikesCount] = useState(post.likes);
+
+  const toggleLike = useMutation(api.posts.toggleLike);
+
+  const handleLike = async () => {
+    try {
+      const newIsLiked = await toggleLike({ postId: post._id });
+      setIsLiked(newIsLiked);
+      setLikesCount((prev) => (newIsLiked ? prev + 1 : prev - 1));
+    } catch (error) {
+      console.error('Error toggling like:', error);
+
+      let message = 'Something went wrong';
+      if (error instanceof Error) {
+        message = error.message;
+      }
+
+      Alert.alert('Error toggling like', message);
+    }
+  };
 
   return (
     <View style={styles.post}>
@@ -65,15 +87,23 @@ export function Post({ post }: PostProps) {
 
       <View style={styles.postActions}>
         <View style={styles.postActionsLeft}>
-          <PostAction name="heart-outline" />
-          <PostAction name="chatbubble-outline" />
+          <PostAction
+            name={isLiked ? 'heart' : 'heart-outline'}
+            color={isLiked ? COLORS.primary : COLORS.white}
+            onPress={handleLike}
+          />
+          <PostAction name="chatbubble-outline" onPress={() => {}} />
         </View>
 
-        <PostAction name="bookmark-outline" />
+        <PostAction name="bookmark-outline" onPress={() => {}} />
       </View>
 
       <View style={styles.postInfo}>
-        <Text style={styles.likesText}>Be the first to like</Text>
+        <Text style={styles.likesText}>
+          {likesCount > 0
+            ? `${likesCount.toLocaleString()} like(s)`
+            : 'Be the first to like'}
+        </Text>
 
         {post.caption && (
           <View style={styles.captionContainer}>
@@ -94,12 +124,14 @@ export function Post({ post }: PostProps) {
 
 interface PostActionProps {
   name: IoniconsName;
+  color?: string;
+  onPress: () => void;
 }
 
-function PostAction({ name }: PostActionProps) {
+function PostAction({ name, onPress, color = COLORS.white }: PostActionProps) {
   return (
-    <TouchableOpacity>
-      <Ionicons name={name} size={24} color={COLORS.white} />
+    <TouchableOpacity onPress={onPress}>
+      <Ionicons name={name} size={24} color={color} />
     </TouchableOpacity>
   );
 }
