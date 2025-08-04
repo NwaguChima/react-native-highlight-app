@@ -32,11 +32,13 @@ type PostProps = {
 };
 export function Post({ post }: PostProps) {
   const [isLiked, setIsLiked] = useState(post.isLiked);
+  const [isBookmarked, setIsBookmarked] = useState(post.isBookmarked);
   const [likesCount, setLikesCount] = useState(post.likes);
   const [commentCount, setCommentCount] = useState(post.comments);
   const [showComments, setShowComments] = useState(false);
 
   const toggleLike = useMutation(api.posts.toggleLike);
+  const toggleBookmark = useMutation(api.bookmarks.toggleBookmark);
 
   const handleLike = async () => {
     try {
@@ -53,6 +55,11 @@ export function Post({ post }: PostProps) {
 
       Alert.alert('Error toggling like', message);
     }
+  };
+
+  const handleBookmark = async () => {
+    const newIsBookmarked = await toggleBookmark({ postId: post._id });
+    setIsBookmarked(newIsBookmarked);
   };
 
   return (
@@ -102,7 +109,10 @@ export function Post({ post }: PostProps) {
           />
         </View>
 
-        <PostAction name="bookmark-outline" onPress={() => {}} />
+        <PostAction
+          name={isBookmarked ? 'bookmark' : 'bookmark-outline'}
+          onPress={handleBookmark}
+        />
       </View>
 
       <View style={styles.postInfo}>
