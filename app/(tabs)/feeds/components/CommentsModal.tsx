@@ -23,12 +23,10 @@ interface CommentsModalProps {
   postId: Id<'posts'>;
   visible: boolean;
   onClose: () => void;
-  onCommentAdded: () => void;
 }
 
 export default function CommentsModalProps({
   onClose,
-  onCommentAdded,
   postId,
   visible,
 }: CommentsModalProps) {
@@ -46,7 +44,6 @@ export default function CommentsModalProps({
       });
 
       setNewComment('');
-      onCommentAdded();
     } catch (error) {
       console.log('Error Adding Comment:', error);
       let message = 'Something went wrong';

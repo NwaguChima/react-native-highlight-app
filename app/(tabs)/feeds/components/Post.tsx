@@ -34,8 +34,6 @@ type PostProps = {
 export function Post({ post }: PostProps) {
   const [isLiked, setIsLiked] = useState(post.isLiked);
   const [isBookmarked, setIsBookmarked] = useState(post.isBookmarked);
-  const [likesCount, setLikesCount] = useState(post.likes);
-  const [commentCount, setCommentCount] = useState(post.comments);
   const [showComments, setShowComments] = useState(false);
 
   const data = useUser();
@@ -52,7 +50,6 @@ export function Post({ post }: PostProps) {
     try {
       const newIsLiked = await toggleLike({ postId: post._id });
       setIsLiked(newIsLiked);
-      setLikesCount((prev) => (newIsLiked ? prev + 1 : prev - 1));
     } catch (error) {
       console.error('Error toggling like:', error);
 
@@ -153,8 +150,8 @@ export function Post({ post }: PostProps) {
 
       <View style={styles.postInfo}>
         <Text style={styles.likesText}>
-          {likesCount > 0
-            ? `${likesCount.toLocaleString()} like(s)`
+          {post.likes > 0
+            ? `${post.likes.toLocaleString()} like(s)`
             : 'Be the first to like'}
         </Text>
 
@@ -165,10 +162,10 @@ export function Post({ post }: PostProps) {
           </View>
         )}
 
-        {commentCount > 0 && (
+        {post.comments > 0 && (
           <TouchableOpacity onPress={() => setShowComments(true)}>
             <Text style={styles.commentText}>
-              View all {commentCount} comments
+              View all {post.comments} comments
             </Text>
           </TouchableOpacity>
         )}
@@ -182,7 +179,6 @@ export function Post({ post }: PostProps) {
         postId={post._id}
         visible={showComments}
         onClose={() => setShowComments(false)}
-        onCommentAdded={() => setCommentCount((prev) => prev + 1)}
       />
     </View>
   );

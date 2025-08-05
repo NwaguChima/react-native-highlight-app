@@ -65,7 +65,7 @@ export default function Notification({ notification }: NotificationProp) {
         </Link>
 
         <View style={styles.notificationInfo}>
-          <Link href={`/notifications`} asChild>
+          <Link href={`/user/${notification.sender._id}`} asChild>
             <TouchableOpacity>
               <Text style={styles.username}>
                 {notification.sender.username}
