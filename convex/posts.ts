@@ -167,8 +167,17 @@ export const deletePost = mutation({
       .withIndex('by_post', (q) => q.eq('postId', args.postId))
       .collect();
 
-    for (const comment of bookmarks) {
-      await ctx.db.delete(comment._id);
+    for (const bookmark of bookmarks) {
+      await ctx.db.delete(bookmark._id);
+    }
+
+    const notifications = await ctx.db
+      .query('notifications')
+      .withIndex('by_post', (q) => q.eq('postId', args.postId))
+      .collect();
+
+    for (const notification of notifications) {
+      await ctx.db.delete(notification._id);
     }
 
     // delete storage file
