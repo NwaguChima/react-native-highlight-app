@@ -37,6 +37,7 @@ export default function RootLayout() {
           <InitialLayout />
         </SafeAreaView>
       </SafeAreaProvider>
+
       <StatusBar style="light" />
     </ClerkAndConvexProvider>
   );
