@@ -65,10 +65,18 @@ export default function CreateScreen() {
       const { storageId } = JSON.parse(uploadResult.body);
       await createPost({ storageId, caption });
 
+      setSelectedImage(null);
+      setCaption('');
       router.push('/(tabs)/feeds');
     } catch (error) {
-      console.log('Error sharing post');
-      Alert.alert('Error sharing post: ', '');
+      console.error('Error toggling like:', error);
+
+      let message = 'Something went wrong';
+      if (error instanceof Error) {
+        message = error.message;
+      }
+
+      Alert.alert('Error toggling like', message);
     } finally {
       setIsSharing(false);
     }
