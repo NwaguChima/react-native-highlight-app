@@ -9,7 +9,7 @@ import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
 
 type NotificationType = 'like' | 'comment' | 'follow';
-export interface Notification {
+export interface INotification {
   _id: Id<'notifications'>;
   _creationTime: number;
   postId?: Id<'posts'>;
@@ -36,7 +36,7 @@ export interface Notification {
 }
 
 interface NotificationProp {
-  notification: Notification;
+  notification: INotification;
 }
 
 export default function Notification({ notification }: NotificationProp) {
