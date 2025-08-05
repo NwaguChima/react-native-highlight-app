@@ -14,6 +14,7 @@ export default function NotificationScreen() {
   if (notifications === undefined) return <Loader />;
 
   if (notifications.length === 0) return <NoNotificationsFound />;
+
   return (
     <View style={styles.container}>
       <View style={styles.header}>
